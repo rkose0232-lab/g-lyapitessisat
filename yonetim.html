@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Yönetim Paneli | Gül Yapı Tesisat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --kirmizi: #c0392b;
+      --koyu-kirmizi: #922b21;
+      --altin: #e67e22;
+      --krem: #fdf6ec;
+      --koyu: #1a0a00;
+      --yazi: #3d2b1f;
+      --gri: #7f8c8d;
+      --acik: #fff9f2;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: #0d0300; color: #fff; overflow-x: hidden; }
+
+    /* GİRİŞ EKRANI */
+    #giris-ekrani {
+      position: fixed; inset: 0; background: linear-gradient(135deg, #1a0a00 0%, #2c1003 50%, #1a0a00 100%);
+      display: flex; align-items: center; justify-content: center; z-index: 9999;
+    }
+    .giris-kart {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+    .giris-logo { margin-bottom: 28px; }
+    .giris-logo .baslik { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 900; color: #fff; }
+    .giris-logo .alt { font-size: 11px; color: var(--altin); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+    .giris-kart h2 { font-family: 'Playfair Display', serif; font-size: 22px; color: #fff; margin-bottom: 8px; }
+    .giris-kart p { font-size: 13px; color: rgba(255,255,255,0.4); margin-bottom: 32px; }
+    .giris-grup { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+    .giris-input {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: #fff;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.3s;
+      width: 100%;
+    }
+    .giris-input:focus { border-color: var(--altin); }
+    .giris-input::placeholder { color: rgba(255,255,255,0.3); }
+    .giris-btn {
+      background: var(--kirmizi);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 15px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.3s;
+      box-shadow: 0 8px 30px rgba(192,57,43,0.4);
+    }
+    .giris-btn:hover { background: var(--koyu-kirmizi); transform: translateY(-1px); }
+    .giris-hata {
+      display: none;
+      background: rgba(192,57,43,0.15);
+      border: 1px solid rgba(192,57,43,0.3);
+      color: #e8907c;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    /* YÖNETİM PANELİ */
+    #panel { display: none; }
+
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(26,10,0,0.97);
+      padding: 0 40px; height: 66px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(192,57,43,0.3);
+    }
+    .nav-logo { display: flex; align-items: center; gap: 12px; }
+    .nav-logo .isim { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 900; color: #fff; }
+    .nav-logo .alt { font-size: 10px; color: var(--altin); letter-spacing: 2px; text-transform: uppercase; }
+    .nav-sag { display: flex; align-items: center; gap: 16px; }
+    .kullanici-badge {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.7);
+    }
+    .cikis-btn {
+      background: rgba(192,57,43,0.2);
+      border: 1px solid rgba(192,57,43,0.3);
+      color: #e8907c;
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+    .cikis-btn:hover { background: var(--kirmizi); color: #fff; }
+
+    .panel-icerik { padding: 40px; max-width: 1100px; margin: 0 auto; }
+    .panel-baslik { margin-bottom: 32px; }
+    .panel-baslik h1 { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 900; color: #fff; }
+    .panel-baslik p { font-size: 14px; color: rgba(255,255,255,0.4); margin-top: 6px; }
+
+    .db-sayac { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+    .db-sayac-kart {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 18px 24px;
+      flex: 1;
+      min-width: 130px;
+    }
+    .db-sayac-kart .s-rakam { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 900; color: var(--altin); }
+    .db-sayac-kart .s-etiket { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+
+    .db-ara { display: flex; gap: 12px; margin-bottom: 16px; }
+    .db-ara input {
+      flex: 1;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #fff;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+    }
+    .db-ara input:focus { border-color: var(--altin); }
+    .db-ara input::placeholder { color: rgba(255,255,255,0.3); }
+    .export-btn {
+      background: rgba(230,126,34,0.15);
+      border: 1px solid rgba(230,126,34,0.3);
+      color: var(--altin);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .export-btn:hover { background: var(--altin); color: #fff; }
+
+    .db-filtre { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .filtre-btn {
+      padding: 7px 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: transparent;
+      color: rgba(255,255,255,0.6);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .filtre-btn.aktif, .filtre-btn:hover { background: var(--kirmizi); border-color: var(--kirmizi); color: #fff; }
+
+    .db-tablo-kap {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .db-tablo { width: 100%; border-collapse: collapse; }
+    .db-tablo thead { background: rgba(192,57,43,0.2); }
+    .db-tablo th {
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--altin);
+      font-weight: 600;
+    }
+    .db-tablo td {
+      padding: 13px 16px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.75);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .db-tablo tr:last-child td { border-bottom: none; }
+    .db-tablo tr:hover td { background: rgba(255,255,255,0.02); }
+    .durum-sec {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.7);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .durum-sec option { background: #1a0a00; }
+    .sil-btn {
+      background: rgba(192,57,43,0.2);
+      border: 1px solid rgba(192,57,43,0.3);
+      color: #e8907c;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .sil-btn:hover { background: var(--kirmizi); color: #fff; }
+    .db-bos { text-align: center; padding: 60px 20px; color: rgba(255,255,255,0.3); font-size: 14px; }
+    .db-yukleniyor { text-align: center; padding: 40px; color: var(--altin); font-size: 14px; }
+    .sync-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(46,204,113,0.1);
+      border: 1px solid rgba(46,204,113,0.2);
+      color: #2ecc71;
+      font-size: 11px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-left: 10px;
+      vertical-align: middle;
+    }
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .panel-icerik { padding: 24px 16px; }
+      .db-tablo-kap { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- GİRİŞ EKRANI -->
+<div id="giris-ekrani">
+  <div class="giris-kart">
+    <div class="giris-logo">
+      <svg width="56" height="56" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="30,2 54,15 54,45 30,58 6,45 6,15" fill="#1a0a00" stroke="#e67e22" stroke-width="2"/>
+        <polygon points="30,6 50,17.5 50,42.5 30,54 10,42.5 10,17.5" fill="none" stroke="#5d3a1a" stroke-width="0.8"/>
+        <rect x="26" y="20" width="8" height="24" rx="2" fill="#7f8c8d"/>
+        <rect x="28" y="22" width="2.5" height="20" rx="1" fill="#bdc3c7"/>
+        <rect x="23" y="17" width="14" height="5" rx="2" fill="#95a5a6"/>
+        <rect x="23" y="43" width="14" height="4" rx="2" fill="#95a5a6"/>
+        <path d="M30,17 C24,22 22,30 26,36 C28,32 29,28 30,17Z" fill="#e67e22"/>
+        <path d="M30,17 C36,22 38,30 34,36 C32,32 31,28 30,17Z" fill="#e67e22"/>
+        <path d="M30,19 C26,24 25,31 28,35 C29,31 29.5,26 30,19Z" fill="#c0392b"/>
+        <path d="M30,19 C34,24 35,31 32,35 C31,31 30.5,26 30,19Z" fill="#c0392b"/>
+        <path d="M30,21 C28,25 28,30 30,33 C32,30 32,25 30,21Z" fill="#f9e84e"/>
+      </svg>
+      <div class="baslik">Gül Yapı Tesisat</div>
+      <div class="alt">Yönetim Paneli</div>
+    </div>
+    <h2>🔐 Giriş Yapın</h2>
+    <p>Yönetim paneline erişmek için bilgilerinizi girin.</p>
+    <div class="giris-grup">
+      <input class="giris-input" type="text" id="k-ad" placeholder="👤 Kullanıcı Adı" autocomplete="username"/>
+      <input class="giris-input" type="password" id="k-sifre" placeholder="🔑 Şifre" autocomplete="current-password"
+        onkeydown="if(event.key==='Enter') girisYap()"/>
+    </div>
+    <button class="giris-btn" onclick="girisYap()">Giriş Yap →</button>
+    <div class="giris-hata" id="giris-hata">❌ Kullanıcı adı veya şifre hatalı!</div>
+  </div>
+</div>
+
+<!-- YÖNETİM PANELİ -->
+<div id="panel">
+  <nav>
+    <div class="nav-logo">
+      <svg width="38" height="38" viewBox="0 0 60 60" fill="none">
+        <polygon points="30,2 54,15 54,45 30,58 6,45 6,15" fill="#1a0a00" stroke="#e67e22" stroke-width="2"/>
+        <rect x="26" y="20" width="8" height="24" rx="2" fill="#7f8c8d"/>
+        <rect x="28" y="22" width="2.5" height="20" rx="1" fill="#bdc3c7"/>
+        <rect x="23" y="17" width="14" height="5" rx="2" fill="#95a5a6"/>
+        <path d="M30,17 C24,22 22,30 26,36 C28,32 29,28 30,17Z" fill="#e67e22"/>
+        <path d="M30,19 C26,24 25,31 28,35 C29,31 29.5,26 30,19Z" fill="#c0392b"/>
+        <path d="M30,21 C28,25 28,30 30,33 C32,30 32,25 30,21Z" fill="#f9e84e"/>
+      </svg>
+      <div>
+        <div class="isim">Gül Yapı Tesisat</div>
+        <div class="alt">Yönetim Paneli</div>
+      </div>
+    </div>
+    <div class="nav-sag">
+      <div class="kullanici-badge">👤 <span id="giris-kullanici"></span></div>
+      <a href="gülyapiyalitim.html" style="color:rgba(255,255,255,0.5);text-decoration:none;font-size:13px;">← Ana Site</a>
+      <button class="cikis-btn" onclick="cikisYap()">🚪 Çıkış</button>
+    </div>
+  </nav>
+
+  <div class="panel-icerik">
+    <div class="panel-baslik">
+      <h1>Müşteri Başvuruları <span class="sync-badge">☁️ Kalıcı Depolama</span></h1>
+      <p>Tüm cihazlardan erişilebilir kalıcı veritabanı. Başvurular kaybolmaz.</p>
+    </div>
+
+    <div class="db-sayac">
+      <div class="db-sayac-kart"><div class="s-rakam" id="s-toplam">—</div><div class="s-etiket">Toplam Başvuru</div></div>
+      <div class="db-sayac-kart"><div class="s-rakam" id="s-yeni">—</div><div class="s-etiket">🟢 Yeni</div></div>
+      <div class="db-sayac-kart"><div class="s-rakam" id="s-bekliyor">—</div><div class="s-etiket">🟡 Bekliyor</div></div>
+      <div class="db-sayac-kart"><div class="s-rakam" id="s-tamamlandi">—</div><div class="s-etiket">⚫ Tamamlandı</div></div>
+    </div>
+
+    <div class="db-ara">
+      <input type="text" id="db-arama" placeholder="🔍 Ad, telefon veya hizmet ile ara..." oninput="tabloGuncelle()"/>
+      <button class="export-btn" onclick="csvIndir()">📥 CSV İndir</button>
+    </div>
+
+    <div class="db-filtre">
+      <button class="filtre-btn aktif" onclick="filtreSec(this,'tumu')">Tümü</button>
+      <button class="filtre-btn" onclick="filtreSec(this,'Yeni')">🟢 Yeni</button>
+      <button class="filtre-btn" onclick="filtreSec(this,'Bekliyor')">🟡 Bekliyor</button>
+      <button class="filtre-btn" onclick="filtreSec(this,'Tamamlandı')">⚫ Tamamlandı</button>
+    </div>
+
+    <div class="db-tablo-kap">
+      <table class="db-tablo">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Ad Soyad</th>
+            <th>Telefon</th>
+            <th>Hizmet</th>
+            <th>Adres</th>
+            <th>Mesaj</th>
+            <th>Tarih</th>
+            <th>Durum</th>
+            <th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="db-tbody"></tbody>
+      </table>
+      <div id="db-yukleniyor" class="db-yukleniyor">⏳ Yükleniyor...</div>
+      <div id="db-bos" class="db-bos" style="display:none">📋 Henüz başvuru yok.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== GİRİŞ SİSTEMİ =====
+  const KULLANICILAR = [
+    { ad: 'berkay52', sifre: 'berkay61', goruntu: 'Berkay Gül' }
+  ];
+
+  let oturumAcik = false;
+
+  function girisYap() {
+    const ad = document.getElementById('k-ad').value.trim();
+    const sifre = document.getElementById('k-sifre').value;
+    const hata = document.getElementById('giris-hata');
+
+    const kullanici = KULLANICILAR.find(k => k.ad === ad && k.sifre === sifre);
+
+    if (kullanici) {
+      oturumAcik = true;
+      document.getElementById('giris-ekrani').style.display = 'none';
+      document.getElementById('panel').style.display = 'block';
+      document.getElementById('giris-kullanici').textContent = kullanici.goruntu;
+      hata.style.display = 'none';
+      panelBaslat();
+    } else {
+      hata.style.display = 'block';
+      document.getElementById('k-sifre').value = '';
+      document.getElementById('k-sifre').focus();
+    }
+  }
+
+  function cikisYap() {
+    if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+      oturumAcik = false;
+      document.getElementById('panel').style.display = 'none';
+      document.getElementById('giris-ekrani').style.display = 'flex';
+      document.getElementById('k-ad').value = '';
+      document.getElementById('k-sifre').value = '';
+    }
+  }
+
+  // ===== VERİTABANI =====
+  const DB_KEY = 'gul-yapi-basvurular';
+  let aktifFiltre = 'tumu';
+  let tumVeri = [];
+
+  async function dbOku() {
+    try {
+      const sonuc = await window.storage.get(DB_KEY, true);
+      return sonuc ? JSON.parse(sonuc.value) : [];
+    } catch(e) {
+      return [];
+    }
+  }
+
+  async function dbYaz(data) {
+    try {
+      await window.storage.set(DB_KEY, JSON.stringify(data), true);
+    } catch(e) {
+      console.error('Kayıt hatası:', e);
+    }
+  }
+
+  async function panelBaslat() {
+    tumVeri = await dbOku();
+    tabloGuncelle();
+  }
+
+  async function durumGuncelle(id, yeniDurum) {
+    const data = await dbOku();
+    const k = data.find(k => k.id === id);
+    if (k) k.durum = yeniDurum;
+    await dbYaz(data);
+    tumVeri = data;
+    tabloGuncelle();
+  }
+
+  async function kayitSil(id) {
+    if (!confirm('Bu başvuruyu silmek istediğinizden emin misiniz?')) return;
+    const data = (await dbOku()).filter(k => k.id !== id);
+    await dbYaz(data);
+    tumVeri = data;
+    tabloGuncelle();
+  }
+
+  function filtreSec(btn, filtre) {
+    document.querySelectorAll('.filtre-btn').forEach(b => b.classList.remove('aktif'));
+    btn.classList.add('aktif');
+    aktifFiltre = filtre;
+    tabloGuncelle();
+  }
+
+  function tabloGuncelle() {
+    let data = [...tumVeri];
+    const arama = document.getElementById('db-arama').value.toLowerCase();
+    if (aktifFiltre !== 'tumu') data = data.filter(k => k.durum === aktifFiltre);
+    if (arama) data = data.filter(k =>
+      k.ad.toLowerCase().includes(arama) ||
+      k.tel.includes(arama) ||
+      k.hizmet.toLowerCase().includes(arama) ||
+      (k.adres || '').toLowerCase().includes(arama)
+    );
+
+    document.getElementById('s-toplam').textContent = tumVeri.length;
+    document.getElementById('s-yeni').textContent = tumVeri.filter(k => k.durum === 'Yeni').length;
+    document.getElementById('s-bekliyor').textContent = tumVeri.filter(k => k.durum === 'Bekliyor').length;
+    document.getElementById('s-tamamlandi').textContent = tumVeri.filter(k => k.durum === 'Tamamlandı').length;
+
+    const tbody = document.getElementById('db-tbody');
+    document.getElementById('db-yukleniyor').style.display = 'none';
+
+    if (data.length === 0) {
+      tbody.innerHTML = '';
+      document.getElementById('db-bos').style.display = 'block';
+      return;
+    }
+
+    document.getElementById('db-bos').style.display = 'none';
+    tbody.innerHTML = data.map((k, i) => `
+      <tr>
+        <td style="color:rgba(255,255,255,0.3)">${i+1}</td>
+        <td style="color:#fff;font-weight:500">${k.ad}</td>
+        <td><a href="tel:${k.tel}" style="color:var(--altin);text-decoration:none">${k.tel}</a></td>
+        <td>${k.hizmet}</td>
+        <td>${k.adres || '—'}</td>
+        <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${k.mesaj||''}">${k.mesaj||'—'}</td>
+        <td style="color:rgba(255,255,255,0.4)">${k.tarih}</td>
+        <td>
+          <select class="durum-sec" onchange="durumGuncelle(${k.id}, this.value)">
+            <option ${k.durum==='Yeni'?'selected':''}>Yeni</option>
+            <option ${k.durum==='Bekliyor'?'selected':''}>Bekliyor</option>
+            <option ${k.durum==='Tamamlandı'?'selected':''}>Tamamlandı</option>
+          </select>
+        </td>
+        <td><button class="sil-btn" onclick="kayitSil(${k.id})">🗑 Sil</button></td>
+      </tr>`).join('');
+  }
+
+  function csvIndir() {
+    if (tumVeri.length === 0) { alert('İndirilecek veri yok.'); return; }
+    const basliklar = ['No', 'Ad Soyad', 'Telefon', 'Hizmet', 'Adres', 'Mesaj', 'Tarih', 'Durum'];
+    const satirlar = tumVeri.map((k, i) => [
+      i+1, k.ad, k.tel, k.hizmet, k.adres||'', k.mesaj||'', k.tarih, k.durum
+    ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(','));
+    const csv = '\uFEFF' + [basliklar.join(','), ...satirlar].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'gul-yapi-basvurular.csv'; a.click();
+  }
+</script>
+</body>
+</html>
